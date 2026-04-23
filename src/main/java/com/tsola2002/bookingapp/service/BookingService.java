@@ -8,6 +8,7 @@ import com.tsola2002.bookingapp.exception.BadRequestException;
 import com.tsola2002.bookingapp.exception.NotFoundException;
 import com.tsola2002.bookingapp.repository.BookingRepository;
 import com.tsola2002.bookingapp.repository.EventRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class BookingService {
 
     @Autowired
@@ -77,5 +79,29 @@ public class BookingService {
         }
 
         return bookingRepository.findByEventId(eventId);
+    }
+
+    public void cancelBooking(Long bookingId) {
+
+        // FIND THE BOOKING THAT NEEDS TO BE CANCELLED
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new NotFoundException("Booking not found"));
+
+        // FIND THE EVENT FOR THAT BOOKING
+        Event event = eventRepository.findById(booking.getEventId())
+                .orElseThrow(() -> new NotFoundException("Event not found"));
+
+        // CANCEL THE BOOKING BY DELETING IT
+        bookingRepository.delete(booking);
+
+        // ADJUST THE NUMBER OF SEATS FOR THE CANCELLED BOOKING
+        event.setBookedSeats(event.getBookedSeats() - 1);
+
+        // REOPEN THE EVEN IF NEEDED
+        if (event.getStatus() == EventStatus.CLOSED) {
+            event.setStatus(EventStatus.OPEN);
+        }
+
+        eventRepository.save(event);
     }
 }
