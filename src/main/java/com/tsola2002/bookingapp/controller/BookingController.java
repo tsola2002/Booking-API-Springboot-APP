@@ -36,6 +36,10 @@ public class BookingController {
                 .body(bookingService.bookEvent(id, req));
     }
 
+    @Operation(
+            summary = "Cancel a booking",
+            description = "Cancels a booking and updates the event seat count accordingly"
+    )
     @DeleteMapping("/bookings/{id}")
     public ResponseEntity<Void> cancelBooking(@PathVariable Long id) {
         bookingService.cancelBooking(id);
