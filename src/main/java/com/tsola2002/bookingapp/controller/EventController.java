@@ -3,7 +3,12 @@ package com.tsola2002.bookingapp.controller;
 import com.tsola2002.bookingapp.dto.EventRequest;
 import com.tsola2002.bookingapp.entity.Event;
 import com.tsola2002.bookingapp.service.EventService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,22 +18,44 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/events")
+@Tag(name = "Event Management", description = "APIs for creating and managing events")
+@RequiredArgsConstructor
 public class EventController {
 
     @Autowired
     private EventService eventService;
 
+    @Operation(
+            summary = "Create a new event",
+            description = "Creates a new event with a specified number of seats. Event date must be in the future."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Event created successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request data")
+    })
     @PostMapping
     public ResponseEntity<Event> createEvent(@Valid @RequestBody EventRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(eventService.createEvent(req));
     }
 
+    @Operation(
+            summary = "Get all events",
+            description = "Fetches a list of all available events"
+    )
     @GetMapping
     public List<Event> getAllEvents() {
         return eventService.getAllEvents();
     }
 
+    @Operation(
+            summary = "Get event by ID",
+            description = "Fetch a specific event by its ID"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Event found"),
+            @ApiResponse(responseCode = "404", description = "Event not found")
+    })
     @GetMapping("/{id}")
     public Event get(@PathVariable Long id) {
         return eventService.getEventById(id);

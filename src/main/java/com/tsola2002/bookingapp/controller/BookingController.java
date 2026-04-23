@@ -3,6 +3,9 @@ package com.tsola2002.bookingapp.controller;
 import com.tsola2002.bookingapp.dto.BookingRequest;
 import com.tsola2002.bookingapp.entity.Booking;
 import com.tsola2002.bookingapp.service.BookingService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,6 +20,15 @@ public class BookingController {
     @Autowired
     private BookingService bookingService;
 
+    @Operation(
+            summary = "Book a seat for an event",
+            description = "Creates a booking for a given event. Ensures event is open, not full, and prevents duplicate bookings."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Booking successful"),
+            @ApiResponse(responseCode = "400", description = "Invalid booking request"),
+            @ApiResponse(responseCode = "404", description = "Event not found")
+    })
     @PostMapping("/events/{id}/bookings")
     public ResponseEntity<Booking> bookEventSeat(@PathVariable Long id,
                                                     @Valid @RequestBody BookingRequest req) {
@@ -30,8 +42,12 @@ public class BookingController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(
+            summary = "Get bookings for an event",
+            description = "Returns all bookings associated with a specific event"
+    )
     @GetMapping("/events/{id}/bookings")
-    public List<Booking> get(@PathVariable Long id) {
+    public List<Booking> getBookings(@PathVariable Long id) {
         return bookingService.getBookingsForEvent(id);
     }
 
