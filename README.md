@@ -66,6 +66,7 @@ Once the application is running, you can access the in-memory H2 database via th
 ### 📌 H2 Console URL
 ```bash
 http://localhost:8080/h2-console
+```
 
 ### 🔐 Login Credentials
 
