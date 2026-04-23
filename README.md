@@ -72,9 +72,9 @@ http://localhost:8080/h2-console
 
 Use the following details:
 
-JDBC URL: jdbc:h2:mem:testdb
-Username: sa
-Password: (leave empty)
+-JDBC URL: jdbc:h2:mem:testdb
+-Username: sa
+-Password: (leave empty)
 
 
 ### 📌 Steps to Access
@@ -141,7 +141,7 @@ curl -X GET http://localhost:8080/events
 
 ### 📌 Get Event By ID
 ```bash
-curl -X GET http://localhost:8080/events
+curl -X GET http://localhost:8080/events/1
 ```
 
 ### 📌 Book An Event Seat
